@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2420
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.preciousnonferroussmeltingrefining.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2420")
+  (:iri-base "https://itonami.cloud/ns/precious-nonferrous-smelting-refining#")
+
+  (class :precious-nonferrous-smelting-refining/SmeltingBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:precious-nonferrous-smelting-refining/DomainGovernedArtifact])
+    (:primary-key :precious-nonferrous-smelting-refining/entityId)
+    (:required [:precious-nonferrous-smelting-refining/entityId :precious-nonferrous-smelting-refining/batchCode :precious-nonferrous-smelting-refining/feedMaterial :precious-nonferrous-smelting-refining/targetMetal :precious-nonferrous-smelting-refining/feedWeightKg :precious-nonferrous-smelting-refining/purityGrade :precious-nonferrous-smelting-refining/impurityRatePct])
+    (:invariant "Every SmeltingBatch must be linked to exactly one SmeltingFurnace before the batch can transition to refining.")
+    (:meaning "governor"))
+
+  (class :precious-nonferrous-smelting-refining/SmeltingFurnace
+    (:extends [:kotoba/Resource])
+    (:implements [:precious-nonferrous-smelting-refining/DomainGovernedArtifact])
+    (:primary-key :precious-nonferrous-smelting-refining/entityId)
+    (:required [:precious-nonferrous-smelting-refining/entityId :precious-nonferrous-smelting-refining/furnaceCode :precious-nonferrous-smelting-refining/furnaceType :precious-nonferrous-smelting-refining/capacityTonnes :precious-nonferrous-smelting-refining/lastMaintenanceAt :precious-nonferrous-smelting-refining/operational])
+    (:invariant "A RefiningStage output purity must exceed 99.5% before a RefinedMetalShipment can be created.")
+    (:meaning "validator"))
+
+  (class :precious-nonferrous-smelting-refining/RefiningStage
+    (:extends [:kotoba/Resource])
+    (:implements [:precious-nonferrous-smelting-refining/DomainGovernedArtifact])
+    (:primary-key :precious-nonferrous-smelting-refining/entityId)
+    (:required [:precious-nonferrous-smelting-refining/entityId :precious-nonferrous-smelting-refining/stageCode :precious-nonferrous-smelting-refining/refiningMethod :precious-nonferrous-smelting-refining/outputPurityPct :precious-nonferrous-smelting-refining/cycleTimeHours])
+    (:invariant "SafetyConcernFlag records are append-only; resolution is recorded as a new state transition, never by mutation.")
+    (:meaning "audit-ledger"))
+
+  (class :precious-nonferrous-smelting-refining/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:precious-nonferrous-smelting-refining/DomainGovernedArtifact])
+    (:primary-key :precious-nonferrous-smelting-refining/entityId)
+    (:required [:precious-nonferrous-smelting-refining/entityId :precious-nonferrous-smelting-refining/flagCode :precious-nonferrous-smelting-refining/severity :precious-nonferrous-smelting-refining/description :precious-nonferrous-smelting-refining/raisedAt :precious-nonferrous-smelting-refining/resolved])
+    (:invariant "No SmeltingFurnace may operate for more than 72 continuous hours without a scheduled EquipmentMaintenanceRecord.")
+    (:meaning "scheduler"))
+
+  (class :precious-nonferrous-smelting-refining/RefinedMetalShipment
+    (:extends [:kotoba/Resource])
+    (:implements [:precious-nonferrous-smelting-refining/DomainGovernedArtifact])
+    (:primary-key :precious-nonferrous-smelting-refining/entityId)
+    (:required [:precious-nonferrous-smelting-refining/entityId :precious-nonferrous-smelting-refining/shipmentCode :precious-nonferrous-smelting-refining/metalType :precious-nonferrous-smelting-refining/weightKg :precious-nonferrous-smelting-refining/destination :precious-nonferrous-smelting-refining/shippedAt])
+    (:invariant "A RefinedMetalShipment must reference a RefiningStage whose output purity meets the target metal's commercial specification.")
+    (:meaning "coordinator"))
+
+  (class :precious-nonferrous-smelting-refining/EquipmentMaintenanceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:precious-nonferrous-smelting-refining/DomainGovernedArtifact])
+    (:primary-key :precious-nonferrous-smelting-refining/entityId)
+    (:required [:precious-nonferrous-smelting-refining/entityId :precious-nonferrous-smelting-refining/maintenanceCode :precious-nonferrous-smelting-refining/maintenanceType :precious-nonferrous-smelting-refining/scheduledAt :precious-nonferrous-smelting-refining/completedAt :precious-nonferrous-smelting-refining/notes])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A scheduled or completed maintenance event for smelting or refining equipment."))
+
+  (relation :precious-nonferrous-smelting-refining/batchProcessedByFurnace
+    (:from :precious-nonferrous-smelting-refining/SmeltingBatch)
+    (:to :precious-nonferrous-smelting-refining/SmeltingFurnace)
+    (:foreign-key :precious-nonferrous-smelting-refining/entityId))
+
+  (relation :precious-nonferrous-smelting-refining/furnaceOutputToRefining
+    (:from :precious-nonferrous-smelting-refining/SmeltingFurnace)
+    (:to :precious-nonferrous-smelting-refining/RefiningStage)
+    (:foreign-key :precious-nonferrous-smelting-refining/entityId))
+
+  (relation :precious-nonferrous-smelting-refining/refinedOutputShipped
+    (:from :precious-nonferrous-smelting-refining/RefiningStage)
+    (:to :precious-nonferrous-smelting-refining/RefinedMetalShipment)
+    (:foreign-key :precious-nonferrous-smelting-refining/entityId))
+
+  (relation :precious-nonferrous-smelting-refining/furnaceMaintenanceRecord
+    (:from :precious-nonferrous-smelting-refining/SmeltingFurnace)
+    (:to :precious-nonferrous-smelting-refining/EquipmentMaintenanceRecord)
+    (:foreign-key :precious-nonferrous-smelting-refining/entityId))
+
+  (relation :precious-nonferrous-smelting-refining/batchSafetyFlag
+    (:from :precious-nonferrous-smelting-refining/SmeltingBatch)
+    (:to :precious-nonferrous-smelting-refining/SafetyConcernFlag)
+    (:foreign-key :precious-nonferrous-smelting-refining/entityId))
+
+  (action :precious-nonferrous-smelting-refining/log-smelting-batch
+    (:target :precious-nonferrous-smelting-refining/SmeltingBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new smelting batch record with feed material details, weight, and initial purity assessment."))
+
+  (action :precious-nonferrous-smelting-refining/flag-safety-concern
+    (:target :precious-nonferrous-smelting-refining/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety concern flag against a batch or furnace operation with severity classification."))
+
+  (action :precious-nonferrous-smelting-refining/schedule-equipment-maintenance
+    (:target :precious-nonferrous-smelting-refining/EquipmentMaintenanceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a scheduled maintenance record for a smelting furnace or refining stage."))
+
+  (action :precious-nonferrous-smelting-refining/dispatch-refined-shipment
+    (:target :precious-nonferrous-smelting-refining/RefinedMetalShipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an outbound shipment of refined metal from a refining stage to its destination."))
+
+  (action :precious-nonferrous-smelting-refining/resolve-safety-concern
+    (:target :precious-nonferrous-smelting-refining/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an existing safety concern flag as resolved after corrective action has been taken."))
+
+)
