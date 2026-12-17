@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RefiningStage } from './RefiningStage.js';
+import type { Isic2420SchemeEntry } from './Isic2420SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RefinedMetalShipment {
+export namespace Isic2420Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'destination'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'metalType'
-    | 'shipmentCode'
-    | 'shippedAt'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'weightKg';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly refiningStage: $SingleLinkAccessor<RefiningStage>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic2420SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,21 +52,9 @@ export namespace RefinedMetalShipment {
     /**
      *   property status: active
      *
-     *   display name: 'Destination'
-     */
-    readonly destination: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,21 +70,39 @@ export namespace RefinedMetalShipment {
     /**
      *   property status: active
      *
-     *   display name: 'MetalType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly metalType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShipmentCode'
+     *   display name: 'ReceiptId'
      */
-    readonly shipmentCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ShippedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shippedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,41 +118,41 @@ export namespace RefinedMetalShipment {
     /**
      *   property status: active
      *
-     *   display name: 'WeightKg'
+     *   display name: 'VerifiedAt'
      */
-    readonly weightKg: $PropType['double'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RefinedMetalShipment, RefinedMetalShipment.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic2420Receipt, Isic2420Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RefinedMetalShipment.Props = keyof RefinedMetalShipment.Props,
-  > = $Osdk.Instance<RefinedMetalShipment, OPTIONS, K>;
+    K extends keyof Isic2420Receipt.Props = keyof Isic2420Receipt.Props,
+  > = $Osdk.Instance<Isic2420Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RefinedMetalShipment.Props = keyof RefinedMetalShipment.Props,
+    K extends keyof Isic2420Receipt.Props = keyof Isic2420Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RefinedMetalShipment extends $ObjectTypeDefinition {
+export interface Isic2420Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RefinedMetalShipment';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic2420Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RefinedMetalShipment.ObjectSet;
-    props: RefinedMetalShipment.Props;
-    linksType: RefinedMetalShipment.Links;
-    strictProps: RefinedMetalShipment.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RefinedMetalShipment';
-    description: 'An outbound shipment of refined metal from the smelting-refining plant to a downstream buyer.';
-    displayName: 'Refined Metal Shipment';
+    objectSet: Isic2420Receipt.ObjectSet;
+    props: Isic2420Receipt.Props;
+    linksType: Isic2420Receipt.Links;
+    strictProps: Isic2420Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic2420Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-2420.';
+    displayName: 'ISIC-2420 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +160,24 @@ export interface RefinedMetalShipment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      refiningStage: $ObjectMetadata.Link<RefiningStage, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic2420SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,21 +187,9 @@ export interface RefinedMetalShipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Destination'
-       */
-      destination: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +205,39 @@ export interface RefinedMetalShipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MetalType'
+       *   display name: 'OntologyVerificationState'
        */
-      metalType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShipmentCode'
+       *   display name: 'ReceiptId'
        */
-      shipmentCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShippedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      shippedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,25 +253,25 @@ export interface RefinedMetalShipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WeightKg'
+       *   display name: 'VerifiedAt'
        */
-      weightKg: $PropertyDef<'double', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RefinedMetalShipment';
+    rid: 'ri.Isic2420Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RefinedMetalShipment = {
+export const Isic2420Receipt = {
   type: 'object',
-  apiName: 'RefinedMetalShipment',
+  apiName: 'Isic2420Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RefinedMetalShipment',
+    rid: 'ri.Isic2420Receipt',
   },
-} satisfies RefinedMetalShipment & { internalDoNotUseMetadata: { rid: string } } as RefinedMetalShipment;
+} satisfies Isic2420Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic2420Receipt;
